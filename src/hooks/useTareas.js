@@ -27,11 +27,15 @@ export function useTareas() {
   const crear = async (tarea) => {
     const { error } = await supabase.from('tareas').insert([tarea]);
     if (error) throw error;
+    await fetchAll();
   };
   const actualizar = async (id, patch) => {
+    // Optimista: el cambio se ve al instante
+    setTareas((prev) => prev.map((t) => t.id === id ? { ...t, ...patch } : t));
     const { error } = await supabase.from('tareas').update(patch).eq('id', id);
-    if (error) throw error;
+    if (error) { fetchAll(); throw error; }
   };
+  const cambiarEstado = (id, estado) => actualizar(id, { estado });
 
-  return { tareas, loading, crear, actualizar, refetch: fetchAll };
+  return { tareas, loading, crear, actualizar, cambiarEstado, refetch: fetchAll };
 }

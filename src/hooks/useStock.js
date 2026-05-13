@@ -52,6 +52,20 @@ export function useStock() {
     if (error) { fetchAll(); throw error; }
   };
 
+  // Actualiza cualquier campo de un producto (nombre, codigo, costo, venta, minimo…)
+  const actualizar = async (producto_id, patch) => {
+    setProductos((prev) => prev.map((p) => p.id === producto_id ? { ...p, ...patch } : p));
+    const { error } = await supabase.from('productos').update(patch).eq('id', producto_id);
+    if (error) { fetchAll(); throw error; }
+  };
+
+  // Eliminar (marca como inactivo en lugar de borrar para preservar historial)
+  const eliminar = async (producto_id) => {
+    setProductos((prev) => prev.filter((p) => p.id !== producto_id));
+    const { error } = await supabase.from('productos').update({ activo: false }).eq('id', producto_id);
+    if (error) { fetchAll(); throw error; }
+  };
+
   // Crea un producto nuevo
   const crear = async ({ codigo, nombre, descripcion, cantidad, minimo, costo, venta, imagen_url }) => {
     const { data, error } = await supabase
@@ -69,5 +83,5 @@ export function useStock() {
     [productos]
   );
 
-  return { productos, loading, ajustar, actualizarImagen, crear, stockBajo, refetch: fetchAll };
+  return { productos, loading, ajustar, actualizarImagen, actualizar, eliminar, crear, stockBajo, refetch: fetchAll };
 }

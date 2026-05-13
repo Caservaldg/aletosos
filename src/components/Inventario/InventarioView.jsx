@@ -9,7 +9,7 @@ import EditarProductoModal from './EditarProductoModal';
 import NuevoProductoModal from './NuevoProductoModal';
 import { money } from '../../lib/utils';
 
-export default function InventarioView({ productos = [], ajustar, actualizarImagen, crear, socioId }) {
+export default function InventarioView({ productos = [], ajustar, actualizarImagen, actualizar, eliminar, crear, socioId }) {
   const [editando, setEditando] = useState(null);
   const [nuevoOpen, setNuevoOpen] = useState(false);
 
@@ -108,8 +108,9 @@ export default function InventarioView({ productos = [], ajustar, actualizarImag
       <EditarProductoModal
         producto={editando}
         onClose={() => setEditando(null)}
-        onGuardarImagen={actualizarImagen}
+        onActualizar={actualizar}
         onAjustarStock={ajustar}
+        onEliminar={eliminar}
         socioId={socioId}
       />
 

@@ -28,12 +28,14 @@ export function useClientes() {
       .select()
       .single();
     if (error) throw error;
+    await fetchAll();
     return data;
   };
 
   const guardarNota = async (id, notas) => {
+    setClientes((prev) => prev.map((c) => c.id === id ? { ...c, notas } : c));
     const { error } = await supabase.from('clientes').update({ notas }).eq('id', id);
-    if (error) throw error;
+    if (error) { fetchAll(); throw error; }
   };
 
   return { clientes, loading, crear, guardarNota, refetch: fetchAll };

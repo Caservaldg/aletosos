@@ -8,7 +8,7 @@ import TareaCard from './TareaCard';
 import NuevaTareaModal from './NuevaTareaModal';
 import { ESTADOS_TAREA } from '../../lib/utils';
 
-export default function TareasView({ tareas = [], socios = [], onCrear, socioId }) {
+export default function TareasView({ tareas = [], socios = [], onCrear, onCambiarEstado, socioId }) {
   const [abrir, setAbrir] = useState(false);
 
   return (
@@ -64,7 +64,7 @@ export default function TareasView({ tareas = [], socios = [], onCrear, socioId 
                       vacío
                     </p>
                   ) : (
-                    lista.map((t) => <TareaCard key={t.id} t={t} />)
+                    lista.map((t) => <TareaCard key={t.id} t={t} onCambiarEstado={onCambiarEstado} />)
                   )}
                 </div>
               </div>

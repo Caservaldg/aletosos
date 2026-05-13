@@ -42,16 +42,27 @@ function Shell({ session, socio, signOut }) {
   const [abrirNuevoPedido, setAbrirNuevoPedido] = useState(false);
 
   const { pedidos, crear: crearPedido, cambiarEstado } = usePedidos();
-  const { productos, stockBajo, ajustar, actualizarImagen, crear: crearProducto } = useStock();
-  const { tareas, crear: crearTarea } = useTareas();
+  const { productos, stockBajo, ajustar, actualizarImagen, actualizar: actualizarProducto, eliminar: eliminarProducto, crear: crearProducto } = useStock();
+  const { tareas, crear: crearTarea, cambiarEstado: cambiarEstadoTarea } = useTareas();
   const { clientes, crear: crearCliente, guardarNota } = useClientes();
-  const { alertas } = useAlertas(socio?.id);
+  const { alertas, marcarLeida } = useAlertas(socio?.id);
   const { resumen, topProductos, transacciones, semana } = useFinanzas();
   const { socios } = useSocios();
   const { salidas, crear: crearSalida, actualizar: actualizarSalida, eliminar: eliminarSalida } = useSalidas();
 
   const pendientes = pedidos.filter((p) => p.estado === 'Pendiente confirmación').length;
-  const alertasTotal = pendientes + stockBajo.length + (alertas?.length || 0);
+  // Combinamos alertas de la BD con alertas "calculadas" en vivo (stock bajo y pedidos pendientes)
+  const alertasCombinadas = [
+    ...stockBajo.map((p) => ({
+      id: `stock-${p.id}`,
+      tipo: 'Stock bajo',
+      titulo: `${p.nombre} bajo el mínimo`,
+      contenido: `Quedan ${p.cantidad} · mínimo ${p.minimo}`,
+      created_at: new Date().toISOString(),
+    })),
+    ...(alertas || []),
+  ];
+  const alertasTotal = alertasCombinadas.length;
 
   return (
     <div className="min-h-screen bg-[var(--cream)] font-ui text-[#0A1929]">
@@ -66,7 +77,15 @@ function Shell({ session, socio, signOut }) {
           onSignOut={signOut}
         />
         <main className="flex-1 min-w-0">
-          <TopBar onMenu={() => setOpen(true)} alertas={alertasTotal} />
+          <TopBar
+            onMenu={() => setOpen(true)}
+            alertas={alertasCombinadas}
+            onMarcarLeida={(id) => {
+              // Las alertas sintéticas (stock bajo) no se persisten en BD
+              if (typeof id === 'string' && id.startsWith('stock-')) return;
+              marcarLeida(id);
+            }}
+          />
           <div className="px-5 lg:px-10 py-8 max-w-[1400px] mx-auto">
             {view === 'dashboard' && (
               <DashboardView
@@ -97,6 +116,8 @@ function Shell({ session, socio, signOut }) {
                 productos={productos}
                 ajustar={ajustar}
                 actualizarImagen={actualizarImagen}
+                actualizar={actualizarProducto}
+                eliminar={eliminarProducto}
                 crear={crearProducto}
                 socioId={socio?.id}
               />
@@ -115,6 +136,7 @@ function Shell({ session, socio, signOut }) {
                 tareas={tareas}
                 socios={socios}
                 onCrear={crearTarea}
+                onCambiarEstado={cambiarEstadoTarea}
                 socioId={socio?.id}
               />
             )}
